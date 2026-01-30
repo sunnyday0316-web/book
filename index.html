@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>독서 감상문 제출</title>
+    <!-- Tailwind CSS (디자인 도구) 불러오기 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // 베이지색 테마 설정을 위한 커스텀 색상
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        book: {
+                            50: '#fdfbf7',  // 아주 연한 종이색
+                            100: '#f7f3e8', // 연한 베이지
+                            200: '#efe5d0', // 중간 베이지
+                            300: '#e0cda8', // 진한 베이지
+                            800: '#5c4b37', // 텍스트용 진한 갈색
+                            900: '#4a3b2a', // 제목용 더 진한 갈색
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                        serif: ['Noto Serif KR', 'serif'], // 책 느낌을 위한 명조체
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- 폰트 불러오기 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        h1, h2, .serif-font { font-family: 'Noto Serif KR', serif; }
+    </style>
+</head>
+<body class="bg-book-100 min-h-screen flex items-center justify-center p-4">
+
+    <!-- 메인 카드 컨테이너 -->
+    <div class="bg-white w-full max-w-md rounded-xl shadow-lg overflow-hidden border border-book-200">
+        
+        <!-- 헤더 영역 -->
+        <div class="bg-book-800 p-6 text-center">
+            <h1 class="text-2xl font-bold text-book-50 mb-1">📚 독서 감상문 제출</h1>
+            <p class="text-book-200 text-sm opacity-90">읽은 책의 감동을 기록해 보세요</p>
+        </div>
+
+        <!-- 입력 폼 -->
+        <div class="p-6 sm:p-8">
+            <form id="submit-form" class="space-y-5">
+                
+                <!-- 학번 입력 -->
+                <div>
+                    <label for="studentId" class="block text-sm font-medium text-book-900 mb-1">학번</label>
+                    <input type="number" id="studentId" name="studentId" placeholder="예: 202301" required
+                        class="w-full px-4 py-2 bg-book-50 border border-book-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-book-800 focus:border-transparent transition placeholder-book-300 text-book-900">
+                </div>
+
+                <!-- 이름 입력 -->
+                <div>
+                    <label for="name" class="block text-sm font-medium text-book-900 mb-1">이름</label>
+                    <input type="text" id="name" name="name" placeholder="본인의 이름을 입력하세요" required
+                        class="w-full px-4 py-2 bg-book-50 border border-book-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-book-800 focus:border-transparent transition placeholder-book-300 text-book-900">
+                </div>
+
+                <!-- 책 제목 입력 -->
+                <div>
+                    <label for="bookTitle" class="block text-sm font-medium text-book-900 mb-1">책 제목</label>
+                    <input type="text" id="bookTitle" name="bookTitle" placeholder="읽은 책 제목" required
+                        class="w-full px-4 py-2 bg-book-50 border border-book-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-book-800 focus:border-transparent transition placeholder-book-300 text-book-900">
+                </div>
+
+                <!-- 감상평 입력 -->
+                <div>
+                    <label for="review" class="block text-sm font-medium text-book-900 mb-1">감상평</label>
+                    <textarea id="review" name="review" rows="5" placeholder="책을 읽고 느낀 점을 자유롭게 적어주세요." required
+                        class="w-full px-4 py-2 bg-book-50 border border-book-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-book-800 focus:border-transparent transition placeholder-book-300 text-book-900 resize-none"></textarea>
+                </div>
+
+                <!-- 제출 버튼 -->
+                <button type="submit" id="submit-btn"
+                    class="w-full bg-book-800 hover:bg-book-900 text-white font-medium py-3 rounded-lg shadow-md transition transform active:scale-95 flex justify-center items-center">
+                    <span>제출하기</span>
+                </button>
+
+            </form>
+
+            <!-- 로딩 및 결과 메시지 -->
+            <div id="status-message" class="hidden mt-4 text-center text-sm font-medium"></div>
+        </div>
+        
+        <!-- 푸터 -->
+        <div class="bg-book-50 p-4 text-center border-t border-book-200">
+            <p class="text-book-800 text-xs">도서관 사서 선생님 드림 📖</p>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // [설정] 아래 'URL_입력_칸'에 배포한 Apps Script URL을 넣어주세요.
+        // ============================================================
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbxQA_Th68oW9tjN9Hw2fqh873DKEAHfuSLZNQrwdZ-iYnEw0ss_DtcUWFrF30C7mKUx/exec'; 
+
+
+        const form = document.getElementById('submit-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const statusMsg = document.getElementById('status-message');
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+
+            // 1. URL 입력 확인
+            if (scriptURL === 'URL_입력_칸' || scriptURL === '') {
+                alert('스크립트 URL이 설정되지 않았습니다. 선생님께 문의하세요!');
+                return;
+            }
+
+            // 2. 로딩 상태 표시
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                제출 중...
+            `;
+
+            // 3. 데이터 전송 (FormData 사용)
+            // fetch 모드를 no-cors가 아닌 일반 모드로 보내고, Apps Script에서 JSON을 리턴받는 방식입니다.
+            // 만약 CORS 에러가 난다면, 보통 데이터는 시트에 들어가지만 브라우저에서 차단된 경우입니다.
+            // 가장 안정적인 방법은 FormData를 사용하는 것입니다.
+            fetch(scriptURL, {
+                method: 'POST',
+                body: new FormData(form)
+            })
+            .then(response => {
+                // 구글 앱스 스크립트 특성상, no-cors 모드가 아니더라도
+                // 리다이렉션 등으로 인해 ok 체크가 까다로울 수 있으나,
+                // 여기서는 에러 없이 then으로 넘어오면 성공으로 간주합니다.
+                
+                // 성공 처리
+                statusMsg.textContent = "✅ 독서 감상문이 성공적으로 제출되었습니다!";
+                statusMsg.className = "mt-4 text-center text-sm font-medium text-green-700 block bg-green-50 p-2 rounded";
+                form.reset(); // 폼 비우기
+            })
+            .catch(error => {
+                // 에러 처리
+                console.error('Error!', error.message);
+                statusMsg.textContent = "❌ 제출 중 오류가 발생했습니다. 다시 시도해주세요.";
+                statusMsg.className = "mt-4 text-center text-sm font-medium text-red-700 block bg-red-50 p-2 rounded";
+            })
+            .finally(() => {
+                // 버튼 상태 복구
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>제출하기</span>';
+                
+                // 3초 후 메시지 사라지게 하기 (선택사항)
+                setTimeout(() => {
+                    statusMsg.className = "hidden";
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>
